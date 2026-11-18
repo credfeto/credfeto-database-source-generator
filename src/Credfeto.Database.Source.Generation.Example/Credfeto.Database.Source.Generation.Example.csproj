@@ -66,8 +66,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Credfeto.Database.Interfaces/Credfeto.Database.Interfaces.csproj" />
-    <ProjectReference Include="../Credfeto.Database.Pgsql/Credfeto.Database.Pgsql.csproj" />
     <ProjectReference Include="../Credfeto.Database.Source.Generation/Credfeto.Database.Source.Generation.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Credfeto.Database.SqlServer/Credfeto.Database.SqlServer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AsyncFixer" Version="2.1.0" PrivateAssets="All" ExcludeAssets="runtime" />
