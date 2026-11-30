@@ -106,9 +106,9 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ## [1.2.228] - 2026-11-14
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.158.2511
-- Target .NET 11 with runtime-async enabled - all non-netstandard projects now target net11.0 with runtime-async turned on
+- Target .NET 11 with runtime-async enabled for all non-netstandard projects
 - Removed Microsoft.Extensions.Options package references from the Pgsql and SqlServer packages
-- Build - the netstandard2.0 facade removal target in Directory.Build.targets now also applies to the net11.0 retarget, and benchmarks run in-process as BenchmarkDotNet does not support net11.0 out of the box
+- Build - netstandard2.0 facade removal also applies to net11.0; benchmarks run in-process
 - SDK - Updated DotNet SDK to 11.0.100
 
 ## [1.2.227] - 2026-11-04
@@ -129,7 +129,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.224] - 2026-10-30
 ### Changed
-- Both source generators (Credfeto.Database.Source.Generation and Credfeto.Database.Migrations.Source.Generation) now use the shared CodeBuilder from Credfeto.SourceGeneration.Helpers instead of their own local copies, so generator output is produced by one maintained implementation
+- Both source generators now use the shared CodeBuilder from Credfeto.SourceGeneration.Helpers
 - Dependencies - Updated Credfeto.Enumeration to 1.2.154.2267
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.138.1557
 - Dependencies - Updated Microsoft.Sbom.Targets to 4.1.13
@@ -150,7 +150,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.223] - 2026-10-25
 ### Fixed
-- Fixed build configuration failures (#189) by using portable path separators in project references and output paths, renaming the configuration binder source generator switch to EnableConfigurationBindingGenerator consistently across all projects, and including build-transitive assets for BenchmarkDotNet so the pre-commit check passes
+- Fixed build configuration failures (#189): portable path separators and consistent generator switch
 
 ## [1.2.222] - 2026-10-23
 ### Changed
@@ -171,10 +171,10 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.221] - 2026-10-04
 ### Fixed
-- Fixed a Microsoft.CodeAnalysis.CSharp assembly version conflict (CS0433/CS1705) in the source generator test projects caused by the 5.9.0 dependency bump
-- Fixed a FactAttribute type conflict (CS0433) and repo-wide build-check policy failures (missing NuGet IncludeAssets metadata, xunit.v3.mtp-v2 usage) surfaced by the FunFair.Test.Common 6.4.0.2617 upgrade, by migrating all test projects to xunit.v3.aot.mtp-v2 and adding the required IncludeAssets to package references
-- Fixed a new MA0002 finding (missing explicit StringComparer on a sequence-equality assertion) surfaced by the Meziantou.Analyzer 3.0.177 upgrade
-- Fixed a pre-existing CS0433 build failure (ValueTask ambiguity between System.Threading.Tasks.Extensions and System.Runtime) in the source generator test and benchmark projects by excluding the netstandard2.0 ValueTask facade from the resolved reference path
+- Fixed a Microsoft.CodeAnalysis.CSharp version conflict (CS0433/CS1705) in generator test projects
+- Fixed CS0433/build-check failures from FunFair.Test.Common 6.4.0.2617; tests use xunit.v3.aot.mtp-v2
+- Fixed a new MA0002 finding surfaced by the Meziantou.Analyzer 3.0.177 upgrade
+- Fixed CS0433 ValueTask ambiguity in generator test/benchmark projects by excluding the facade
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
@@ -195,20 +195,20 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.220] - 2026-08-20
 ### Added
-- AOT-friendly database migration runner, PostgreSQL/SQL Server providers, and a source generator for compile-time SQL migrations
+- AOT-friendly migration runner, PostgreSQL/SQL Server providers and a migration source generator
 ### Changed
 - Dropped net9.0 support: projects now target net10.0 only
 - SDK - Updated DotNet SDK to 10.0.400
 
 ## [1.2.219] - 2026-07-18
 ### Fixed
-- Fixed build failure after updating Credfeto.Enumeration to 1.2.151.2192 by polyfilling System.Diagnostics.CodeAnalysis.DoesNotReturnAttribute for netstandard2.0 via PolySharp
+- Fixed build after Credfeto.Enumeration 1.2.151.2192 update by polyfilling DoesNotReturnAttribute
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.151.2192
 
 ## [1.2.218] - 2026-07-15
 ### Fixed
-- Removed InternalsVisibleTo usage from Credfeto.Database.Source.Generation.Example by making AccountAddressMapper and AccountIdListMapper public, satisfying the build-check ban on InternalsVisibleTo (FFS0051)
+- Removed InternalsVisibleTo from Credfeto.Database.Source.Generation.Example to satisfy FFS0051
 ### Changed
 - Dependencies - Updated Meziantou.Analyzer to 3.0.122
 - Dependencies - Updated Microsoft.CodeAnalysis.Analyzers to 5.6.0
@@ -216,9 +216,9 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Dependencies - Updated FunFair.Test to 6.3.4.2441
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.3.4.2441
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.7.2152
-- Dependencies - Updated Microsoft.CodeAnalysis.CSharp to 5.6.0 to satisfy FunFair.CodeAnalysis 7.2.7.2152's minimum version requirement
+- Dependencies - Updated Microsoft.CodeAnalysis.CSharp to 5.6.0 for FunFair.CodeAnalysis 7.2.7.2152
 - SDK - Updated DotNet SDK to 10.0.302
-- Increased analyzer severity to error for FFS0040, FFS0042, MA0026, and S125 (previously suggestion/none), catching file-naming mismatches, TODO markers in suppressions/comments, and commented-out code at build time
+- Increased analyzer severity to error for FFS0040, FFS0042, MA0026 and S125
 
 ## [1.2.217] - 2026-07-05
 ### Changed
@@ -230,8 +230,8 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.216] - 2026-07-01
 ### Fixed
-- BenchmarksShouldRemainWithinAllocationBudget test failure due to Microsoft.CodeAnalysis version conflict between BenchmarkDotNet (4.14.0) and source generator (5.3.0)
-- Test compilation errors due to FunFair.Test.Common 6.3.1.2342 moving AddMockedService and MockDateTimeSources to FunFair.Test.Infrastructure namespaces
+- BenchmarksShouldRemainWithinAllocationBudget failure from a Microsoft.CodeAnalysis version conflict
+- Test compilation errors from FunFair.Test.Common 6.3.1.2342 namespace moves
 ### Changed
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.131.1336
 - Dependencies - Updated FunFair.Test.Common to 6.3.1.2342
@@ -242,11 +242,11 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.215] - 2026-06-24
 ### Added
-- Credfeto.Database.Source.Generation.Example: Added Table-Valued Parameter (TVP) examples with AccountId primitive, AccountIdListMapper, and BulkGetAccountsByIdsAsync to demonstrate the SqlFieldMap TVP pattern (#157)
-- Credfeto.Database.Source.Generation.Example.Tests: Added unit tests for AccountId, AccountIdListMapper, and TVP delegation in TestDatabase (#157)
-- Credfeto.Database.Source.Generation.Tests: Added source generator tests for TVP code generation patterns (#157)
+- Credfeto.Database.Source.Generation.Example: Added Table-Valued Parameter (TVP) examples (#157)
+- Credfeto.Database.Source.Generation.Example.Tests: Added tests for AccountId and TVP mapping (#157)
+- Credfeto.Database.Source.Generation.Tests: Added generator tests for TVP code generation (#157)
 ### Fixed
-- Credfeto.Database.Source.Generation.Benchmark.Tests: Restored Microsoft.CodeAnalysis.CSharp 5.3.0 override to fix CS0433 in BenchmarkDotNet auto-generated harness (regression from e71c1b8d)
+- Credfeto.Database.Source.Generation.Benchmark.Tests: Restored 5.3.0 Roslyn override, fixing CS0433
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.148.2012
 - Dependencies - Updated Meziantou.Analyzer to 3.0.109
@@ -260,14 +260,14 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.213] - 2026-06-18
 ### Added
-- Increased unit test coverage for Credfeto.Database.Pgsql achieving 100% branch coverage for PgsqlDatabase and PgSqlDatabaseLoggingExtensions
+- Increased Credfeto.Database.Pgsql unit test coverage to 100% branch coverage
 - Credfeto.Database.Source.Generation.Example: Added unit test project with 100% coverage
 - Credfeto.Database.Interfaces.Tests: Added unit test project to increase coverage to 100%
-- Credfeto.Database.Source.Generation.Tests: Added unit tests for table functions and stored procedures achieving coverage of non-scalar SQL object types
+- Credfeto.Database.Source.Generation.Tests: Added tests for table functions and stored procedures
 ### Fixed
-- Credfeto.Database.Source.Generation.Benchmark.Tests: Fix Microsoft.CodeAnalysis version conflict by overriding BenchmarkDotNet's 4.14.0 dependency with 5.3.0
+- Credfeto.Database.Source.Generation.Benchmark.Tests: Fix Roslyn version conflict by pinning 5.3.0
 ### Changed
-- Credfeto.Database.Source.Generation: Removed unreachable dead code (exhaustive switch defaults and unreachable null guards) to achieve 100% line coverage
+- Credfeto.Database.Source.Generation: Removed unreachable dead code to reach 100% line coverage
 - Dependencies - Updated Credfeto.Enumeration to 1.2.146.1978
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.129.1310
 
@@ -283,7 +283,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Dependencies - Updated Meziantou.Analyzer to 3.0.102
 - Dependencies - Updated Microsoft.Extensions to 10.0.9
 - Dependencies - Updated Polly to 8.7.0
-- Updated FunFair.CodeAnalysis to 7.2.1.2035 - removed InternalsVisibleTo attributes and made previously-internal types public; replaced string.Equals(x, y, StringComparison) with StringComparer.Equals(x, y)
+- Updated FunFair.CodeAnalysis to 7.2.1.2035 - removed InternalsVisibleTo; use StringComparer.Equals
 
 ## [1.2.211] - 2026-06-11
 ### Changed
@@ -299,7 +299,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Fixed SQLFLUFF LT02 indentation violations in pgsql.schema.sql
 - Fix S125 commented-out code violations in DatabaseCodeGeneratorWarningTests (#139)
 - Fix BenchmarkDotNet CodeAnalysis version mismatch in benchmark tests (#140)
-- Fixed workflow CI failures for Dependabot pull requests by adding missing checkout steps in on_new_pr.yml and Dependabot guards on secret-dependent steps in pr-lint.yml and pr-code-review-and-approve.yml
+- Fixed CI failures for Dependabot PRs: added missing checkouts and guards on secret-dependent steps
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.144.1906
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.0.1978
@@ -312,7 +312,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.2.209] - 2026-05-21
 ### Fixed
-- DateTimeOffset columns now extracted via direct cast rather than Convert.ToDateTime, which fails as DateTimeOffset does not implement IConvertible
+- DateTimeOffset columns now extracted via direct cast rather than Convert.ToDateTime
 ### Changed
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.125.1199
 - Dependencies - Updated Meziantou.Analyzer to 3.0.85
