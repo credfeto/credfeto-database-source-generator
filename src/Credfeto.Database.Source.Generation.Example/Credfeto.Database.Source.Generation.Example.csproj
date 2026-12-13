@@ -59,13 +59,15 @@
   </ItemGroup>
   <Import Project="$(SolutionDir)KeepGeneratedFiles.props" Condition="Exists('$(SolutionDir)KeepGeneratedFiles.props')" />
   <ItemGroup>
+    <!-- Pin transitive dependency to patched version for GHSA-jhxf-6qff-p2jg (NU1903) -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" IncludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" IncludeAssets="compile;runtime" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" IncludeAssets="compile;runtime" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Credfeto.Database.Interfaces/Credfeto.Database.Interfaces.csproj" />
     <ProjectReference Include="../Credfeto.Database.Pgsql/Credfeto.Database.Pgsql.csproj" />
     <ProjectReference Include="../Credfeto.Database.Source.Generation/Credfeto.Database.Source.Generation.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" IncludeAssets="compile;runtime" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" IncludeAssets="compile;runtime" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AsyncFixer" Version="2.1.0" PrivateAssets="All" ExcludeAssets="runtime" />
