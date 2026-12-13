@@ -65,6 +65,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" IncludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" IncludeAssets="compile;runtime" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" IncludeAssets="compile;runtime" />
   </ItemGroup>
