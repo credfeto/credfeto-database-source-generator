@@ -52,7 +52,6 @@
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <WarningsAsErrors />
   </PropertyGroup>
-  <!-- Sort order: alphabetical, ascending, case-insensitive -->
   <ItemGroup>
     <!-- error NU1903: Warning As Error: Package 'System.Private.Uri' 4.3.0 has a known high severity vulnerability -->
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-5f2m-466j-3848" />
@@ -61,15 +60,12 @@
     <!-- error NU1903: Warning As Error: Package 'System.Private.Uri' 4.3.0 has a known high severity vulnerability -->
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-xhfc-gr8f-ffwc" />
   </ItemGroup>
-  <!-- Sort order: alphabetical, ascending, case-insensitive -->
   <ItemGroup>
     <!-- Pin transitive dependency to patched version for GHSA-jhxf-6qff-p2jg (NU1903) -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" IncludeAssets="compile;runtime" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" IncludeAssets="compile;runtime" />
   </ItemGroup>
-  <!-- Sort order: alphabetical, ascending, case-insensitive -->
-  <!-- Sort order: alphabetical, ascending, case-insensitive -->
   <ItemGroup>
     <ProjectReference Include="../Credfeto.Database.Migrations/Credfeto.Database.Migrations.csproj" />
     <ProjectReference Include="../Credfeto.Database.SqlServer/Credfeto.Database.SqlServer.csproj" />
