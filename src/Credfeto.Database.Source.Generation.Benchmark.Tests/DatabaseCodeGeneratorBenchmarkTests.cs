@@ -38,9 +38,8 @@ public sealed class DatabaseCodeGeneratorBenchmarkTests : TestBase
             ),
         };
 
-        Assert.All(
-            reports,
-            static benchmark => AssertBenchmarkReport(report: benchmark.Value, benchmarkName: benchmark.Key)
+        Assert.All(reports, static benchmark =>
+            AssertBenchmarkReport(report: benchmark.Value, benchmarkName: benchmark.Key)
         );
     }
 
@@ -75,10 +74,8 @@ public sealed class DatabaseCodeGeneratorBenchmarkTests : TestBase
 
     private static BenchmarkReport GetReport(Summary summary, string benchmarkName)
     {
-        return Assert.Single(
-            collection: summary.Reports,
-            predicate: report =>
-                StringComparer.Ordinal.Equals(report.BenchmarkCase.Descriptor.WorkloadMethod.Name, benchmarkName)
+        return Assert.Single(collection: summary.Reports, predicate: report =>
+            StringComparer.Ordinal.Equals(report.BenchmarkCase.Descriptor.WorkloadMethod.Name, benchmarkName)
         );
     }
 }

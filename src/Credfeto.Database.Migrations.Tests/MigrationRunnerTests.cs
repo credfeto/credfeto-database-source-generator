@@ -85,9 +85,8 @@ public sealed class MigrationRunnerTests : TestBase
     [Fact]
     public async Task MigrateAsync_WithFailingMigration_RollsBackAndAbortsWithoutApplyingLaterMigrations()
     {
-        MigrationRunner runner = CreateRunner(
-            out FakeDbConnection connection,
-            shouldFail: static sql => StringComparer.Ordinal.Equals(sql, "FAIL")
+        MigrationRunner runner = CreateRunner(out FakeDbConnection connection, shouldFail: static sql =>
+            StringComparer.Ordinal.Equals(sql, "FAIL")
         );
 
         Migration failing = new(Id: 1, Name: "failing", Sql: "FAIL");

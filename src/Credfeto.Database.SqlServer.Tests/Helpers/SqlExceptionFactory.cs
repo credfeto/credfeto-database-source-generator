@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Data.SqlClient;
@@ -24,27 +24,25 @@ internal static class SqlExceptionFactory
     )
     {
         Assembly assembly = typeof(SqlException).Assembly;
-        Type sqlErrorType =
-            assembly.GetType("Microsoft.Data.SqlClient.SqlError")
+        Type sqlErrorType = assembly.GetType("Microsoft.Data.SqlClient.SqlError")
             ?? throw new InvalidOperationException("Cannot find SqlError type");
 
-        ConstructorInfo ctor =
-            sqlErrorType.GetConstructor(
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                binder: null,
-                types:
-                [
-                    typeof(int),
-                    typeof(byte),
-                    typeof(byte),
-                    typeof(string),
-                    typeof(string),
-                    typeof(string),
-                    typeof(int),
-                    typeof(Exception),
-                ],
-                modifiers: null
-            ) ?? throw new InvalidOperationException("Cannot find SqlError constructor");
+        ConstructorInfo ctor = sqlErrorType.GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            types:
+            [
+                typeof(int),
+                typeof(byte),
+                typeof(byte),
+                typeof(string),
+                typeof(string),
+                typeof(string),
+                typeof(int),
+                typeof(Exception),
+            ],
+            modifiers: null
+        ) ?? throw new InvalidOperationException("Cannot find SqlError constructor");
 
         return (SqlError)(
             ctor.Invoke([errorNumber, (byte)0, (byte)0, "server", message, procedure, 0, null])
@@ -66,24 +64,20 @@ internal static class SqlExceptionFactory
     {
         Assembly assembly = typeof(SqlException).Assembly;
 
-        Type sqlErrorCollectionType =
-            assembly.GetType("Microsoft.Data.SqlClient.SqlErrorCollection")
+        Type sqlErrorCollectionType = assembly.GetType("Microsoft.Data.SqlClient.SqlErrorCollection")
             ?? throw new InvalidOperationException("Cannot find SqlErrorCollection type");
 
-        ConstructorInfo collectionCtor =
-            sqlErrorCollectionType.GetConstructor(
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                binder: null,
-                types: Type.EmptyTypes,
-                modifiers: null
-            ) ?? throw new InvalidOperationException("Cannot find SqlErrorCollection constructor");
+        ConstructorInfo collectionCtor = sqlErrorCollectionType.GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            types: Type.EmptyTypes,
+            modifiers: null
+        ) ?? throw new InvalidOperationException("Cannot find SqlErrorCollection constructor");
 
-        object collection =
-            collectionCtor.Invoke([])
+        object collection = collectionCtor.Invoke([])
             ?? throw new InvalidOperationException("SqlErrorCollection constructor returned null");
 
-        MethodInfo addMethod =
-            sqlErrorCollectionType.GetMethod("Add", BindingFlags.Instance | BindingFlags.NonPublic)
+        MethodInfo addMethod = sqlErrorCollectionType.GetMethod("Add", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("Cannot find SqlErrorCollection.Add method");
 
         foreach (SqlError error in errors)
@@ -91,14 +85,13 @@ internal static class SqlExceptionFactory
             addMethod.Invoke(obj: collection, parameters: [error]);
         }
 
-        MethodInfo createException =
-            typeof(SqlException).GetMethod(
-                "CreateException",
-                BindingFlags.Static | BindingFlags.NonPublic,
-                binder: null,
-                types: [sqlErrorCollectionType, typeof(string)],
-                modifiers: null
-            ) ?? throw new InvalidOperationException("Cannot find SqlException.CreateException method");
+        MethodInfo createException = typeof(SqlException).GetMethod(
+            "CreateException",
+            BindingFlags.Static | BindingFlags.NonPublic,
+            binder: null,
+            types: [sqlErrorCollectionType, typeof(string)],
+            modifiers: null
+        ) ?? throw new InvalidOperationException("Cannot find SqlException.CreateException method");
 
         return (SqlException)(
             createException.Invoke(obj: null, parameters: [collection, "7.0"])

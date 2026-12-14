@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Credfeto.Database.SqlServer.Extensions;
 using Credfeto.Database.SqlServer.Tests.Helpers;
 using FunFair.Test.Common;

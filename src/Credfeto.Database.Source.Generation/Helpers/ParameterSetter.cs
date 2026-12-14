@@ -18,8 +18,7 @@ internal static class ParameterSetter
         bool isNullable = typeName.EndsWith(value: "?", comparisonType: StringComparison.Ordinal);
         string nonNullableType = isNullable ? typeName[..^1] : typeName;
 
-        DbType dbType =
-            TypeMapper.Map(nonNullableType)
+        DbType dbType = TypeMapper.Map(nonNullableType)
             ?? ThrowInvalidDbType(parameterName: parameterName, typeName: nonNullableType);
 
         if (isNullable)
