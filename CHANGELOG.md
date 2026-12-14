@@ -17,6 +17,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Microsoft.VisualStudio.Threading.Analyzers to 18.13.4
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.156.2005
 - Dependencies - Updated Meziantou.Analyzer to 3.0.347
+- TBD - to be finalized after review
 ### Deprecated
 ### Removed
 ### Deployment Changes
