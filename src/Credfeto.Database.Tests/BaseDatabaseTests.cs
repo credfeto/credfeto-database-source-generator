@@ -154,6 +154,7 @@ public sealed class BaseDatabaseTests : TestBase
 
         TestDatabase db = CreateInstance(
             timeProvider: timeProvider,
+            // Sort order: connection attempt order (transient failures first, then success)
             [.. TransientFailures(failures), Succeed(connection)]
         );
 
@@ -273,6 +274,7 @@ public sealed class BaseDatabaseTests : TestBase
 
         TestDatabase db = CreateInstance(
             timeProvider: timeProvider,
+            // Sort order: connection attempt order (transient failures first, then success)
             [.. TransientFailures(failures), Succeed(connection)]
         );
 
