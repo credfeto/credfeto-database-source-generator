@@ -190,7 +190,7 @@ public sealed class BaseDatabaseTests : TestBase
     public async Task ExecuteAsync_WhenCancelledDuringRetryDelay_ThrowsWithoutRetrying()
     {
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
-        TestDatabase db = new(timeProvider: timeProvider, connectionResponses: TransientFailures(MAX_RETRIES + 1));
+        TestDatabase db = new(timeProvider: timeProvider, connectionResponses: TransientFailures(1));
 
         using (
             CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(
