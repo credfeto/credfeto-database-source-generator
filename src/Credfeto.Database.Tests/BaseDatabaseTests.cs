@@ -207,7 +207,11 @@ public sealed class BaseDatabaseTests : TestBase
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
         TestDatabase db = CreateInstance(timeProvider: timeProvider, TransientFailures(MAX_RETRIES + 1));
 
-        using (CancellationTokenSource cancellationTokenSource = new())
+        using (
+            CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(
+                this.CancellationToken()
+            )
+        )
         {
             await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
             {
