@@ -7,7 +7,6 @@ using Credfeto.Database.Pgsql.LoggingExtensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using Polly;
 
 namespace Credfeto.Database.Pgsql;
 
@@ -33,7 +32,7 @@ public sealed class PgsqlDatabase : BaseDatabase
 
     protected override void LogAndDispatchTransientExceptions(
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries
@@ -44,7 +43,7 @@ public sealed class PgsqlDatabase : BaseDatabase
             retryCount: retryCount,
             maxRetries: maxRetries,
             delay: delay,
-            FormatException(exception: exception, context: context.OperationKey),
+            FormatException(exception: exception, context: operationName),
             exception: exception
         );
     }
