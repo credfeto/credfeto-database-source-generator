@@ -52,6 +52,7 @@ public sealed class PgsqlDatabaseTests : TestBase
             BindingFlags.Instance | BindingFlags.NonPublic
         ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
 
+        // Sort order: LogAndDispatchTransientExceptions parameter order
         method.Invoke(obj: instance, parameters: [exception, operationName, delay, retryCount, maxRetries]);
     }
 
@@ -70,6 +71,7 @@ public sealed class PgsqlDatabaseTests : TestBase
         IOptions<PgsqlServerConfiguration> options = GetSubstitute<IOptions<PgsqlServerConfiguration>>();
         options.Value.Returns(new PgsqlServerConfiguration(VALID_CONNECTION_STRING));
 
+        // Sort order: PgsqlDatabase constructor parameter order
         ConstructorInfo constructor = typeof(PgsqlDatabase).GetConstructor([
             typeof(IOptions<PgsqlServerConfiguration>),
             typeof(ILogger<PgsqlDatabase>),

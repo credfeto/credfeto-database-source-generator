@@ -67,6 +67,7 @@ public sealed class SqlServerDatabaseTests : TestBase
             BindingFlags.Instance | BindingFlags.NonPublic
         ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
 
+        // Sort order: LogAndDispatchTransientExceptions parameter order
         method.Invoke(obj: instance, parameters: [exception, operationName, delay, retryCount, maxRetries]);
     }
 
