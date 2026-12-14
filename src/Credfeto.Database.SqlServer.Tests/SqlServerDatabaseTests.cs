@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.Common;
 using System.Reflection;
 using System.Threading;
@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
-using Polly;
 using Xunit;
 
 namespace Credfeto.Database.SqlServer.Tests;
@@ -43,9 +42,10 @@ public sealed class SqlServerDatabaseTests : TestBase
 
     private static bool InvokeIsTransientException(SqlServerDatabase instance, Exception exception)
     {
-        MethodInfo method =
-            typeof(SqlServerDatabase).GetMethod("IsTransientException", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("Cannot find IsTransientException method");
+        MethodInfo method = typeof(SqlServerDatabase).GetMethod(
+            "IsTransientException",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        ) ?? throw new InvalidOperationException("Cannot find IsTransientException method");
 
         return (bool)(
             method.Invoke(obj: instance, parameters: [exception])
@@ -56,19 +56,18 @@ public sealed class SqlServerDatabaseTests : TestBase
     private static void InvokeLogAndDispatchTransientExceptions(
         SqlServerDatabase instance,
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries
     )
     {
-        MethodInfo method =
-            typeof(SqlServerDatabase).GetMethod(
-                "LogAndDispatchTransientExceptions",
-                BindingFlags.Instance | BindingFlags.NonPublic
-            ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
+        MethodInfo method = typeof(SqlServerDatabase).GetMethod(
+            "LogAndDispatchTransientExceptions",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
 
-        method.Invoke(obj: instance, parameters: [exception, context, delay, retryCount, maxRetries]);
+        method.Invoke(obj: instance, parameters: [exception, operationName, delay, retryCount, maxRetries]);
     }
 
     [Fact]
@@ -278,12 +277,12 @@ public sealed class SqlServerDatabaseTests : TestBase
     {
         SqlServerDatabase instance = CreateInstance();
         InvalidOperationException exception = new("test");
-        Context context = [with("test-operation")];
+        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: exception,
-            context: context,
+            operationName: OPERATION_NAME,
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
@@ -295,12 +294,12 @@ public sealed class SqlServerDatabaseTests : TestBase
     {
         SqlServerDatabase instance = CreateInstance();
         SqlException sqlException = CreateSqlExceptionWithError(errorNumber: 40501);
-        Context context = [with("test-operation")];
+        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: sqlException,
-            context: context,
+            operationName: OPERATION_NAME,
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3

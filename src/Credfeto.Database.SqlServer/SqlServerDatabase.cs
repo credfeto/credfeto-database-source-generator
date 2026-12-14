@@ -10,7 +10,6 @@ using Credfeto.Database.SqlServer.LoggingExtensions;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Polly;
 
 namespace Credfeto.Database.SqlServer;
 
@@ -126,7 +125,7 @@ public sealed class SqlServerDatabase : BaseDatabase
 
     protected override void LogAndDispatchTransientExceptions(
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries
@@ -137,7 +136,7 @@ public sealed class SqlServerDatabase : BaseDatabase
             retryCount: retryCount,
             maxRetries: maxRetries,
             delay: delay,
-            FormatException(exception: exception, context: context.OperationKey),
+            FormatException(exception: exception, context: operationName),
             exception: exception
         );
     }

@@ -2,7 +2,6 @@ using System;
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
-using Credfeto.Database.Helpers;
 using Polly;
 using Polly.Retry;
 
@@ -11,11 +10,17 @@ namespace Credfeto.Database;
 public abstract class BaseDatabase : IDatabase
 {
     private const int MAX_RETRIES = 3;
-    private readonly IAsyncPolicy _retryPolicyAsync;
+    private const string OPERATION_NAME = "ExecuteAsync";
+    private static readonly TimeSpan BaseRetryDelay = TimeSpan.FromSeconds(2);
+
+    private readonly ResiliencePipeline _retryPipeline;
 
     protected BaseDatabase()
+        : this(TimeProvider.System) { }
+
+    protected BaseDatabase(TimeProvider timeProvider)
     {
-        this._retryPolicyAsync = this.DefineAsyncPolicy();
+        this._retryPipeline = this.DefineRetryPipeline(timeProvider);
     }
 
     public ValueTask<T> ExecuteAsync<T>(
@@ -23,7 +28,7 @@ public abstract class BaseDatabase : IDatabase
         CancellationToken cancellationToken
     )
     {
-        return this.ExecuteWithRetriesAsync(func: ExecAsync, context: "ExecuteAsync");
+        return this.ExecuteWithRetriesAsync(func: ExecAsync, cancellationToken: cancellationToken);
 
         async ValueTask<T> ExecAsync()
         {
@@ -39,7 +44,7 @@ public abstract class BaseDatabase : IDatabase
         CancellationToken cancellationToken
     )
     {
-        return this.ExecuteWithRetriesAsync(func: ExecAsync, context: "ExecuteAsync");
+        return this.ExecuteWithRetriesAsync(func: ExecAsync, cancellationToken: cancellationToken);
 
         async ValueTask ExecAsync()
         {
@@ -50,31 +55,44 @@ public abstract class BaseDatabase : IDatabase
         }
     }
 
-    private AsyncRetryPolicy DefineAsyncPolicy()
+    private ResiliencePipeline DefineRetryPipeline(TimeProvider timeProvider)
     {
-        return Policy
-            .Handle((Func<Exception, bool>)this.IsTransientException)
-            .WaitAndRetryAsync(
-                retryCount: MAX_RETRIES,
-                sleepDurationProvider: RetryDelayCalculator.Calculate,
-                onRetry: (exception, delay, retryCount, context) =>
+        return new ResiliencePipelineBuilder { TimeProvider = timeProvider }
+            .AddRetry(
+                new RetryStrategyOptions
                 {
-                    this.LogAndDispatchTransientExceptions(
-                        exception: exception,
-                        context: context,
-                        delay: delay,
-                        retryCount: retryCount,
-                        maxRetries: MAX_RETRIES
-                    );
+                    MaxRetryAttempts = MAX_RETRIES,
+                    BackoffType = DelayBackoffType.Exponential,
+                    UseJitter = true,
+                    Delay = BaseRetryDelay,
+                    ShouldHandle = new PredicateBuilder().Handle<Exception>(this.IsTransientException),
+                    OnRetry = this.OnRetryAsync,
                 }
+            )
+            .Build();
+    }
+
+    private ValueTask OnRetryAsync(OnRetryArguments<object> arguments)
+    {
+        if (arguments.Outcome.Exception is { } exception)
+        {
+            this.LogAndDispatchTransientExceptions(
+                exception: exception,
+                operationName: arguments.Context.OperationKey ?? string.Empty,
+                delay: arguments.RetryDelay,
+                retryCount: arguments.AttemptNumber + 1,
+                maxRetries: MAX_RETRIES
             );
+        }
+
+        return ValueTask.CompletedTask;
     }
 
     protected abstract bool IsTransientException(Exception exception);
 
     protected abstract void LogAndDispatchTransientExceptions(
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries
@@ -82,29 +100,44 @@ public abstract class BaseDatabase : IDatabase
 
     protected abstract ValueTask<DbConnection> GetConnectionAsync(CancellationToken cancellationToken);
 
-    private async ValueTask ExecuteWithRetriesAsync(Func<ValueTask> func, string context)
+    private async ValueTask ExecuteWithRetriesAsync(Func<ValueTask> func, CancellationToken cancellationToken)
     {
-        Context loggingContext = [with(context)];
+        ResilienceContext context = ResilienceContextPool.Shared.Get(
+            operationKey: OPERATION_NAME,
+            cancellationToken: cancellationToken
+        );
 
-        await this._retryPolicyAsync.ExecuteAsync(action: WrappedAsync, context: loggingContext);
-
-        return;
-
-        Task WrappedAsync(Context c)
+        try
         {
-            return func().AsTask();
+            await this._retryPipeline.ExecuteAsync(callback: static (_, f) => f(), context: context, state: func);
+        }
+        finally
+        {
+            ResilienceContextPool.Shared.Return(context);
         }
     }
 
-    private async ValueTask<TReturn> ExecuteWithRetriesAsync<TReturn>(Func<ValueTask<TReturn>> func, string context)
+    private async ValueTask<TReturn> ExecuteWithRetriesAsync<TReturn>(
+        Func<ValueTask<TReturn>> func,
+        CancellationToken cancellationToken
+    )
     {
-        Context loggingContext = [with(context)];
+        ResilienceContext context = ResilienceContextPool.Shared.Get(
+            operationKey: OPERATION_NAME,
+            cancellationToken: cancellationToken
+        );
 
-        return await this._retryPolicyAsync.ExecuteAsync(action: WrappedAsync, context: loggingContext);
-
-        Task<TReturn> WrappedAsync(Context c)
+        try
         {
-            return func().AsTask();
+            return await this._retryPipeline.ExecuteAsync(
+                callback: static (_, f) => f(),
+                context: context,
+                state: func
+            );
+        }
+        finally
+        {
+            ResilienceContextPool.Shared.Return(context);
         }
     }
 }
