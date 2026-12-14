@@ -78,7 +78,9 @@ public sealed class PgsqlDatabaseTests : TestBase
         ]) ?? throw new InvalidOperationException("Cannot find PgsqlDatabase constructor");
 
         TargetInvocationException ex = Assert.Throws<TargetInvocationException>(() =>
-            constructor.Invoke([options, null])
+            constructor.Invoke(
+            // Sort order: PgsqlDatabase constructor parameter order
+            [options, null])
         );
 
         Assert.IsType<ArgumentNullException>(ex.InnerException);
