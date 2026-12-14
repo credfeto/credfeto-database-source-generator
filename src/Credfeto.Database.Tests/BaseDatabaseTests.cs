@@ -21,12 +21,13 @@ public sealed class BaseDatabaseTests : TestBase
 
     private static Func<CancellationToken, ValueTask<DbConnection>>[] TransientFailures(int count)
     {
-        return [.. Enumerable.Range(start: 0, count: count).Select(_ => FailTransiently())];
-    }
-
-    private static Func<CancellationToken, ValueTask<DbConnection>> FailTransiently()
-    {
-        return _ => throw new TransientTestException();
+        return
+        [
+            .. Enumerable.Repeat<Func<CancellationToken, ValueTask<DbConnection>>>(
+                element: static _ => throw new TransientTestException(),
+                count: count
+            ),
+        ];
     }
 
     private static Func<CancellationToken, ValueTask<DbConnection>> Succeed(DbConnection connection)
