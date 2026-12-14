@@ -9,12 +9,11 @@ namespace Credfeto.Database.Tests.Helpers;
 internal sealed class TestDatabase : BaseDatabase
 {
     private readonly Queue<Func<CancellationToken, ValueTask<DbConnection>>> _connectionResponses;
-    private readonly List<RetryLogEntry> _retries;
+    private readonly List<RetryLogEntry> _retries = [];
 
     public TestDatabase(IEnumerable<Func<CancellationToken, ValueTask<DbConnection>>> connectionResponses)
     {
         this._connectionResponses = new(connectionResponses);
-        this._retries = [];
     }
 
     public TestDatabase(
@@ -24,7 +23,6 @@ internal sealed class TestDatabase : BaseDatabase
         : base(timeProvider)
     {
         this._connectionResponses = new(connectionResponses);
-        this._retries = [];
     }
 
     public int ConnectionAttempts { get; private set; }

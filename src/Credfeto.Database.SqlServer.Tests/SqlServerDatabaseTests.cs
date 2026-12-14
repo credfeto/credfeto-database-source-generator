@@ -278,12 +278,11 @@ public sealed class SqlServerDatabaseTests : TestBase
     {
         SqlServerDatabase instance = CreateInstance();
         InvalidOperationException exception = new("test");
-        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: exception,
-            operationName: OPERATION_NAME,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
@@ -295,12 +294,11 @@ public sealed class SqlServerDatabaseTests : TestBase
     {
         SqlServerDatabase instance = CreateInstance();
         SqlException sqlException = CreateSqlExceptionWithError(errorNumber: 40501);
-        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: sqlException,
-            operationName: OPERATION_NAME,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3

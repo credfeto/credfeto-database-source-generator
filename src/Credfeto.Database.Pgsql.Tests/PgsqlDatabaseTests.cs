@@ -160,12 +160,11 @@ public sealed class PgsqlDatabaseTests : TestBase
     {
         PgsqlDatabase instance = CreateInstance();
         InvalidOperationException exception = new("test");
-        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: exception,
-            operationName: OPERATION_NAME,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
@@ -177,12 +176,11 @@ public sealed class PgsqlDatabaseTests : TestBase
     {
         PgsqlDatabase instance = CreateInstance();
         NpgsqlException npgsqlException = new("transient error");
-        const string OPERATION_NAME = "test-operation";
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: npgsqlException,
-            operationName: OPERATION_NAME,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3

@@ -28,15 +28,12 @@ public abstract class BaseDatabase : IDatabase
         CancellationToken cancellationToken
     )
     {
-        return this.ExecuteWithRetriesAsync(func: ExecAsync, cancellationToken: cancellationToken);
-
-        async ValueTask<T> ExecAsync()
-        {
-            await using (DbConnection connection = await this.GetConnectionAsync(cancellationToken))
-            {
-                return await action(arg1: connection, arg2: cancellationToken);
-            }
-        }
+        return this._retryPipeline.ExecuteAsync(
+            callback: static (state, token) =>
+                state.Database.ExecuteWithConnectionAsync(action: state.Action, cancellationToken: token),
+            state: (Database: this, Action: action),
+            cancellationToken: cancellationToken
+        );
     }
 
     public ValueTask ExecuteAsync(
@@ -44,14 +41,33 @@ public abstract class BaseDatabase : IDatabase
         CancellationToken cancellationToken
     )
     {
-        return this.ExecuteWithRetriesAsync(func: ExecAsync, cancellationToken: cancellationToken);
+        return this._retryPipeline.ExecuteAsync(
+            callback: static (state, token) =>
+                state.Database.ExecuteWithConnectionAsync(action: state.Action, cancellationToken: token),
+            state: (Database: this, Action: action),
+            cancellationToken: cancellationToken
+        );
+    }
 
-        async ValueTask ExecAsync()
+    private async ValueTask<T> ExecuteWithConnectionAsync<T>(
+        Func<DbConnection, CancellationToken, ValueTask<T>> action,
+        CancellationToken cancellationToken
+    )
+    {
+        await using (DbConnection connection = await this.GetConnectionAsync(cancellationToken))
         {
-            await using (DbConnection connection = await this.GetConnectionAsync(cancellationToken))
-            {
-                await action(arg1: connection, arg2: cancellationToken);
-            }
+            return await action(arg1: connection, arg2: cancellationToken);
+        }
+    }
+
+    private async ValueTask ExecuteWithConnectionAsync(
+        Func<DbConnection, CancellationToken, ValueTask> action,
+        CancellationToken cancellationToken
+    )
+    {
+        await using (DbConnection connection = await this.GetConnectionAsync(cancellationToken))
+        {
+            await action(arg1: connection, arg2: cancellationToken);
         }
     }
 
@@ -78,7 +94,7 @@ public abstract class BaseDatabase : IDatabase
         {
             this.LogAndDispatchTransientExceptions(
                 exception: exception,
-                operationName: arguments.Context.OperationKey ?? string.Empty,
+                operationName: OPERATION_NAME,
                 delay: arguments.RetryDelay,
                 retryCount: arguments.AttemptNumber + 1,
                 maxRetries: MAX_RETRIES
@@ -99,45 +115,4 @@ public abstract class BaseDatabase : IDatabase
     );
 
     protected abstract ValueTask<DbConnection> GetConnectionAsync(CancellationToken cancellationToken);
-
-    private async ValueTask ExecuteWithRetriesAsync(Func<ValueTask> func, CancellationToken cancellationToken)
-    {
-        ResilienceContext context = ResilienceContextPool.Shared.Get(
-            operationKey: OPERATION_NAME,
-            cancellationToken: cancellationToken
-        );
-
-        try
-        {
-            await this._retryPipeline.ExecuteAsync(callback: static (_, f) => f(), context: context, state: func);
-        }
-        finally
-        {
-            ResilienceContextPool.Shared.Return(context);
-        }
-    }
-
-    private async ValueTask<TReturn> ExecuteWithRetriesAsync<TReturn>(
-        Func<ValueTask<TReturn>> func,
-        CancellationToken cancellationToken
-    )
-    {
-        ResilienceContext context = ResilienceContextPool.Shared.Get(
-            operationKey: OPERATION_NAME,
-            cancellationToken: cancellationToken
-        );
-
-        try
-        {
-            return await this._retryPipeline.ExecuteAsync(
-                callback: static (_, f) => f(),
-                context: context,
-                state: func
-            );
-        }
-        finally
-        {
-            ResilienceContextPool.Shared.Return(context);
-        }
-    }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
 using System.Threading;
@@ -19,21 +18,6 @@ public sealed class BaseDatabaseTests : TestBase
     private const int MAX_TIME_ADVANCES = 500;
     private static readonly TimeSpan TimeAdvanceStep = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RealTimeSettleStep = TimeSpan.FromMilliseconds(10);
-
-    private static TestDatabase CreateInstance(
-        FakeTimeProvider timeProvider,
-        IEnumerable<Func<CancellationToken, ValueTask<DbConnection>>> connectionResponses
-    )
-    {
-        return new TestDatabase(timeProvider: timeProvider, connectionResponses: connectionResponses);
-    }
-
-    private static TestDatabase CreateInstance(
-        IEnumerable<Func<CancellationToken, ValueTask<DbConnection>>> connectionResponses
-    )
-    {
-        return new TestDatabase(connectionResponses);
-    }
 
     private static Func<CancellationToken, ValueTask<DbConnection>>[] TransientFailures(int count)
     {
@@ -111,7 +95,7 @@ public sealed class BaseDatabaseTests : TestBase
     {
         DbConnection connection = GetSubstitute<DbConnection>();
         bool actionCalled = false;
-        TestDatabase db = CreateInstance([Succeed(connection)]);
+        TestDatabase db = new([Succeed(connection)]);
 
         await db.ExecuteAsync(
             action: (_, _) =>
@@ -131,7 +115,7 @@ public sealed class BaseDatabaseTests : TestBase
     [Fact]
     public async Task ExecuteAsync_WithNonTransientException_ThrowsWithoutRetrying()
     {
-        TestDatabase db = CreateInstance([_ => throw new InvalidOperationException(message: "Non-transient error")]);
+        TestDatabase db = new([_ => throw new InvalidOperationException(message: "Non-transient error")]);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             db.ExecuteAsync(action: (_, _) => ValueTask.CompletedTask, cancellationToken: this.CancellationToken())
@@ -152,10 +136,10 @@ public sealed class BaseDatabaseTests : TestBase
         DbConnection connection = GetSubstitute<DbConnection>();
         bool actionCalled = false;
 
-        TestDatabase db = CreateInstance(
+        TestDatabase db = new(
             timeProvider: timeProvider,
             // Sort order: connection attempt order (transient failures first, then success)
-            [.. TransientFailures(failures), Succeed(connection)]
+            connectionResponses: [.. TransientFailures(failures), Succeed(connection)]
         );
 
         CancellationToken cancellationToken = this.CancellationToken();
@@ -184,7 +168,7 @@ public sealed class BaseDatabaseTests : TestBase
     public async Task ExecuteAsync_WithPersistentTransientException_RetriesThreeTimesThenThrows()
     {
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
-        TestDatabase db = CreateInstance(timeProvider: timeProvider, TransientFailures(MAX_RETRIES + 1));
+        TestDatabase db = new(timeProvider: timeProvider, connectionResponses: TransientFailures(MAX_RETRIES + 1));
 
         CancellationToken cancellationToken = this.CancellationToken();
 
@@ -206,7 +190,7 @@ public sealed class BaseDatabaseTests : TestBase
     public async Task ExecuteAsync_WhenCancelledDuringRetryDelay_ThrowsWithoutRetrying()
     {
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
-        TestDatabase db = CreateInstance(timeProvider: timeProvider, TransientFailures(MAX_RETRIES + 1));
+        TestDatabase db = new(timeProvider: timeProvider, connectionResponses: TransientFailures(MAX_RETRIES + 1));
 
         using (
             CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(
@@ -237,7 +221,7 @@ public sealed class BaseDatabaseTests : TestBase
     {
         const int EXPECTED_RESULT = 42;
         DbConnection connection = GetSubstitute<DbConnection>();
-        TestDatabase db = CreateInstance([Succeed(connection)]);
+        TestDatabase db = new([Succeed(connection)]);
 
         int result = await db.ExecuteAsync<int>(
             action: (_, _) => ValueTask.FromResult(EXPECTED_RESULT),
@@ -251,7 +235,7 @@ public sealed class BaseDatabaseTests : TestBase
     [Fact]
     public async Task ExecuteAsync_Generic_WithNonTransientException_ThrowsWithoutRetrying()
     {
-        TestDatabase db = CreateInstance([_ => throw new InvalidOperationException(message: "Non-transient error")]);
+        TestDatabase db = new([_ => throw new InvalidOperationException(message: "Non-transient error")]);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             db.ExecuteAsync<int>(action: (_, _) => ValueTask.FromResult(0), cancellationToken: this.CancellationToken())
@@ -272,10 +256,10 @@ public sealed class BaseDatabaseTests : TestBase
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
         DbConnection connection = GetSubstitute<DbConnection>();
 
-        TestDatabase db = CreateInstance(
+        TestDatabase db = new(
             timeProvider: timeProvider,
             // Sort order: connection attempt order (transient failures first, then success)
-            [.. TransientFailures(failures), Succeed(connection)]
+            connectionResponses: [.. TransientFailures(failures), Succeed(connection)]
         );
 
         CancellationToken cancellationToken = this.CancellationToken();
@@ -300,7 +284,7 @@ public sealed class BaseDatabaseTests : TestBase
     public async Task ExecuteAsync_Generic_WithPersistentTransientException_RetriesThreeTimesThenThrows()
     {
         FakeTimeProvider timeProvider = MockDateTimeSources.Past;
-        TestDatabase db = CreateInstance(timeProvider: timeProvider, TransientFailures(MAX_RETRIES + 1));
+        TestDatabase db = new(timeProvider: timeProvider, connectionResponses: TransientFailures(MAX_RETRIES + 1));
 
         CancellationToken cancellationToken = this.CancellationToken();
 
