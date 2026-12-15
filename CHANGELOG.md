@@ -20,6 +20,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated PolySharp to 1.17.1
 - Dependencies - Updated Roslynator.Analyzers to 5.1.0
 - Dependencies - Updated System.Security.Cryptography.Pkcs to 11.0.1
+- Dependencies - Updated Credfeto.SourceGeneration.Helpers to 0.0.9.643
 ### Deprecated
 ### Removed
 ### Deployment Changes
