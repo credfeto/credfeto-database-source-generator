@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using BenchmarkDotNet.Loggers;
 using BenchmarkDotNet.Reports;
 using FunFair.Test.Common;
@@ -15,9 +16,11 @@ public sealed class DatabaseCodeGeneratorBenchmarkTests : TestBase
     private const string GenerateTableFunctionMethodName = "GenerateTableFunction";
 
     [Fact]
-    public void BenchmarksShouldRemainWithinAllocationBudget()
+    public async Task BenchmarksShouldRemainWithinAllocationBudgetAsync()
     {
-        (Summary summary, AccumulationLogger logger) = Benchmark<DatabaseCodeGeneratorBenchmarks>();
+        (Summary summary, AccumulationLogger logger) = await BenchmarkAsync<DatabaseCodeGeneratorBenchmarks>(
+            TestContext.Current.CancellationToken
+        );
 
         Assert.False(summary.HasCriticalValidationErrors, userMessage: logger.GetLog());
         Assert.Equal(expected: 3, actual: summary.Reports.Length);
