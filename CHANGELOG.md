@@ -10,9 +10,20 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 
 ## [Unreleased]
 ### Security
-- Pinned Microsoft.Bcl.Cryptography to 10.0.16 to fix GHSA-jhxf-6qff-p2jg (NU1903)
 ### Added
 ### Fixed
+### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+
+## [1.2.250] - 2026-12-15
+### Security
+- Pinned Microsoft.Bcl.Cryptography to 10.0.16 to fix GHSA-jhxf-6qff-p2jg (NU1903)
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.173.2738
 - Dependencies - Updated Microsoft.VisualStudio.Threading.Analyzers to 18.13.4
@@ -22,14 +33,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - BREAKING: Retries back off exponentially from 2 seconds with jitter; the first retry now waits
 - BREAKING: LogAndDispatchTransientExceptions takes a string operation name instead of Polly.Context
 - BREAKING: Added protected BaseDatabase(TimeProvider) constructor; package depends on Polly.Core
-### Deprecated
 ### Removed
 - RetryDelayCalculator public static helper (replaced by the Polly v8 retry pipeline)
-### Deployment Changes
-
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
 
 ## [1.2.249] - 2026-12-09
 ### Changed
