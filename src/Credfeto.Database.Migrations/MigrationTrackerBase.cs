@@ -53,8 +53,6 @@ public abstract partial class MigrationTrackerBase : IMigrationTracker
 
     public async ValueTask EnsureCreatedAsync(DbConnection connection, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(connection);
-
         DbCommand command = connection.CreateCommand();
 
         await using (command)
@@ -71,8 +69,6 @@ public abstract partial class MigrationTrackerBase : IMigrationTracker
         CancellationToken cancellationToken
     )
     {
-        ArgumentNullException.ThrowIfNull(connection);
-
         HashSet<long> applied = [];
 
         DbCommand command = connection.CreateCommand();
@@ -102,10 +98,6 @@ public abstract partial class MigrationTrackerBase : IMigrationTracker
         CancellationToken cancellationToken
     )
     {
-        ArgumentNullException.ThrowIfNull(connection);
-        ArgumentNullException.ThrowIfNull(transaction);
-        ArgumentNullException.ThrowIfNull(migration);
-
         DbCommand command = connection.CreateCommand();
 
         await using (command)
