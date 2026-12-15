@@ -170,8 +170,7 @@ internal static class DatabaseSourceCodeGenerator
                 continue;
             }
 
-            string methodName =
-                ExtractColumns.GenerateExtractColumnMapper(source: source, typeName: typeName)
+            string methodName = ExtractColumns.GenerateExtractColumnMapper(source: source, typeName: typeName)
                 ?? throw new InvalidModelException(
                     $"Unsupported C# data type {typeName} for column {column.Name}, does it need a mapper?"
                 );
@@ -310,8 +309,7 @@ internal static class DatabaseSourceCodeGenerator
             {
                 INamedTypeSymbol elementReturnType = GetMethodElementReturnType(method);
                 string typeName = elementReturnType.ToDisplayString();
-                string returnString =
-                    ExtractColumns.GenerateReturn(typeName: typeName, variable: "result")
+                string returnString = ExtractColumns.GenerateReturn(typeName: typeName, variable: "result")
                     ?? throw new InvalidModelException(
                         $"Unsupported C# data type {typeName} for return type, does it need a mapper?"
                     );

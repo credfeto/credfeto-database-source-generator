@@ -3,7 +3,6 @@ using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.Database.Migrations.TestHelpers;
-using Polly;
 
 namespace Credfeto.Database.Migrations.Tests.Helpers;
 
@@ -23,7 +22,7 @@ internal sealed class FakeDatabase : BaseDatabase
 
     protected override void LogAndDispatchTransientExceptions(
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries

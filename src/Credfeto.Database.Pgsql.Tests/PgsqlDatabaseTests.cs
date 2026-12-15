@@ -8,7 +8,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using NSubstitute;
-using Polly;
 using Xunit;
 
 namespace Credfeto.Database.Pgsql.Tests;
@@ -28,9 +27,10 @@ public sealed class PgsqlDatabaseTests : TestBase
 
     private static bool InvokeIsTransientException(PgsqlDatabase instance, Exception exception)
     {
-        MethodInfo method =
-            typeof(PgsqlDatabase).GetMethod("IsTransientException", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("Cannot find IsTransientException method");
+        MethodInfo method = typeof(PgsqlDatabase).GetMethod(
+            "IsTransientException",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        ) ?? throw new InvalidOperationException("Cannot find IsTransientException method");
 
         return (bool)(
             method.Invoke(obj: instance, parameters: [exception])
@@ -41,19 +41,19 @@ public sealed class PgsqlDatabaseTests : TestBase
     private static void InvokeLogAndDispatchTransientExceptions(
         PgsqlDatabase instance,
         Exception exception,
-        Context context,
+        string operationName,
         in TimeSpan delay,
         int retryCount,
         int maxRetries
     )
     {
-        MethodInfo method =
-            typeof(PgsqlDatabase).GetMethod(
-                "LogAndDispatchTransientExceptions",
-                BindingFlags.Instance | BindingFlags.NonPublic
-            ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
+        MethodInfo method = typeof(PgsqlDatabase).GetMethod(
+            "LogAndDispatchTransientExceptions",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        ) ?? throw new InvalidOperationException("Cannot find LogAndDispatchTransientExceptions method");
 
-        method.Invoke(obj: instance, parameters: [exception, context, delay, retryCount, maxRetries]);
+        // Sort order: LogAndDispatchTransientExceptions parameter order
+        method.Invoke(obj: instance, parameters: [exception, operationName, delay, retryCount, maxRetries]);
     }
 
     [Fact]
@@ -71,14 +71,16 @@ public sealed class PgsqlDatabaseTests : TestBase
         IOptions<PgsqlServerConfiguration> options = GetSubstitute<IOptions<PgsqlServerConfiguration>>();
         options.Value.Returns(new PgsqlServerConfiguration(VALID_CONNECTION_STRING));
 
-        ConstructorInfo constructor =
-            typeof(PgsqlDatabase).GetConstructor([
-                typeof(IOptions<PgsqlServerConfiguration>),
-                typeof(ILogger<PgsqlDatabase>),
-            ]) ?? throw new InvalidOperationException("Cannot find PgsqlDatabase constructor");
+        // Sort order: PgsqlDatabase constructor parameter order
+        ConstructorInfo constructor = typeof(PgsqlDatabase).GetConstructor([
+            typeof(IOptions<PgsqlServerConfiguration>),
+            typeof(ILogger<PgsqlDatabase>),
+        ]) ?? throw new InvalidOperationException("Cannot find PgsqlDatabase constructor");
 
         TargetInvocationException ex = Assert.Throws<TargetInvocationException>(() =>
-            constructor.Invoke([options, null])
+            constructor.Invoke(
+            // Sort order: PgsqlDatabase constructor parameter order
+            [options, null])
         );
 
         Assert.IsType<ArgumentNullException>(ex.InnerException);
@@ -158,12 +160,11 @@ public sealed class PgsqlDatabaseTests : TestBase
     {
         PgsqlDatabase instance = CreateInstance();
         InvalidOperationException exception = new("test");
-        Context context = [with("test-operation")];
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: exception,
-            context: context,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
@@ -175,12 +176,11 @@ public sealed class PgsqlDatabaseTests : TestBase
     {
         PgsqlDatabase instance = CreateInstance();
         NpgsqlException npgsqlException = new("transient error");
-        Context context = [with("test-operation")];
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: npgsqlException,
-            context: context,
+            operationName: "test-operation",
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
