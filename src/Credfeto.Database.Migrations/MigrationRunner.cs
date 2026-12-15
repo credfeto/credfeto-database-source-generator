@@ -22,8 +22,6 @@ public sealed class MigrationRunner : IMigrationRunner
 
     public ValueTask MigrateAsync(IReadOnlyList<IMigration> migrations, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(migrations);
-
         IReadOnlyList<IMigration> ordered = OrderAndValidate(migrations);
 
         return this._database.ExecuteAsync(
