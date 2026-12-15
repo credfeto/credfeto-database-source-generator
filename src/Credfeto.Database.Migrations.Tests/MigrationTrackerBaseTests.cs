@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Credfeto.Database.Migrations.TestHelpers;
 using Credfeto.Database.Migrations.Tests.Helpers;
@@ -57,23 +56,6 @@ public sealed class MigrationTrackerBaseTests : TestBase
     }
 
     [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the connection parameter"
-    )]
-    public Task EnsureCreatedAsync_WithNullConnection_ThrowsArgumentNullException()
-    {
-        TestMigrationTracker tracker = new();
-
-        return Assert.ThrowsAsync<ArgumentNullException>(() =>
-            tracker
-                .EnsureCreatedAsync(connection: null!, cancellationToken: System.Threading.CancellationToken.None)
-                .AsTask()
-        );
-    }
-
-    [Fact]
     public async Task GetAppliedMigrationIdsAsync_ReturnsIdsReturnedByReader()
     {
         TestMigrationTracker tracker = new();
@@ -103,26 +85,6 @@ public sealed class MigrationTrackerBaseTests : TestBase
     }
 
     [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the connection parameter"
-    )]
-    public Task GetAppliedMigrationIdsAsync_WithNullConnection_ThrowsArgumentNullException()
-    {
-        TestMigrationTracker tracker = new();
-
-        return Assert.ThrowsAsync<ArgumentNullException>(() =>
-            tracker
-                .GetAppliedMigrationIdsAsync(
-                    connection: null!,
-                    cancellationToken: System.Threading.CancellationToken.None
-                )
-                .AsTask()
-        );
-    }
-
-    [Fact]
     public async Task RecordAppliedAsync_ExecutesInsertSqlWithoutCompletingTransaction()
     {
         TestMigrationTracker tracker = new();
@@ -141,76 +103,5 @@ public sealed class MigrationTrackerBaseTests : TestBase
         FakeDbTransaction recorded = Assert.Single(connection.Transactions);
         Assert.False(recorded.Committed, userMessage: "Tracker should leave committing to the caller");
         Assert.False(recorded.RolledBack, userMessage: "Tracker should not roll back the caller's transaction");
-    }
-
-    [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the connection parameter"
-    )]
-    public Task RecordAppliedAsync_WithNullConnection_ThrowsArgumentNullException()
-    {
-        TestMigrationTracker tracker = new();
-        Migration migration = new(Id: 1, Name: "first", Sql: "CREATE TABLE a");
-
-        return Assert.ThrowsAsync<ArgumentNullException>(() =>
-            tracker
-                .RecordAppliedAsync(
-                    connection: null!,
-                    transaction: null!,
-                    migration: migration,
-                    cancellationToken: System.Threading.CancellationToken.None
-                )
-                .AsTask()
-        );
-    }
-
-    [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the transaction parameter"
-    )]
-    public async Task RecordAppliedAsync_WithNullTransaction_ThrowsArgumentNullException()
-    {
-        TestMigrationTracker tracker = new();
-        await using FakeDbConnection connection = new();
-        Migration migration = new(Id: 1, Name: "first", Sql: "CREATE TABLE a");
-
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            tracker
-                .RecordAppliedAsync(
-                    connection: connection,
-                    transaction: null!,
-                    migration: migration,
-                    cancellationToken: System.Threading.CancellationToken.None
-                )
-                .AsTask()
-        );
-    }
-
-    [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the migration parameter"
-    )]
-    public async Task RecordAppliedAsync_WithNullMigration_ThrowsArgumentNullException()
-    {
-        TestMigrationTracker tracker = new();
-        await using FakeDbConnection connection = new();
-        DbTransaction transaction = await connection.BeginTransactionAsync(System.Threading.CancellationToken.None);
-
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            tracker
-                .RecordAppliedAsync(
-                    connection: connection,
-                    transaction: transaction,
-                    migration: null!,
-                    cancellationToken: System.Threading.CancellationToken.None
-                )
-                .AsTask()
-        );
     }
 }

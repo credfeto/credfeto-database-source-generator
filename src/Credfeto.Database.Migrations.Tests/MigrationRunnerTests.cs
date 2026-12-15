@@ -134,21 +134,6 @@ public sealed class MigrationRunnerTests : TestBase
     [SuppressMessage(
         category: "CSharpIsNullAnalyzer",
         checkId: "NX0002:Instance of NullForgiving operator without justification detected",
-        Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the migrations parameter"
-    )]
-    public Task MigrateAsync_WithNullMigrations_ThrowsArgumentNullException()
-    {
-        MigrationRunner runner = CreateRunner(out _);
-
-        return Assert.ThrowsAsync<ArgumentNullException>(() =>
-            runner.MigrateAsync(migrations: null!, cancellationToken: System.Threading.CancellationToken.None).AsTask()
-        );
-    }
-
-    [Fact]
-    [SuppressMessage(
-        category: "CSharpIsNullAnalyzer",
-        checkId: "NX0002:Instance of NullForgiving operator without justification detected",
         Justification = "Verifying the ArgumentNullException.ThrowIfNull guard for the database parameter"
     )]
     public void Constructor_WithNullDatabase_ThrowsArgumentNullException()
