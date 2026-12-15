@@ -21,6 +21,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Roslynator.Analyzers to 5.1.0
 - Dependencies - Updated System.Security.Cryptography.Pkcs to 11.0.1
 - Dependencies - Updated Credfeto.SourceGeneration.Helpers to 0.0.9.643
+- Dependencies - Updated FunFair.Test to 6.4.8.3147
 ### Deprecated
 ### Removed
 ### Deployment Changes
