@@ -18,6 +18,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.357
 - Dependencies - Updated Microsoft.CodeAnalysis.Analyzers to 5.13.0
 - Dependencies - Updated PolySharp to 1.17.1
+- Dependencies - Updated Roslynator.Analyzers to 5.1.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
