@@ -60,7 +60,7 @@
   <Import Project="$(SolutionDir)KeepGeneratedFiles.props" Condition="Exists('$(SolutionDir)KeepGeneratedFiles.props')" />
   <ItemGroup>
     <!-- Pin transitive dependency to patched version for GHSA-jhxf-6qff-p2jg (NU1903) -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" IncludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" IncludeAssets="compile;runtime" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" IncludeAssets="compile;runtime" />
   </ItemGroup>
