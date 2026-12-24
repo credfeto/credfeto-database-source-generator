@@ -17,6 +17,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Split long method in DatabaseSyntaxReceiver and removed MA0051 suppression
 - Removed S3267 suppression in EnumerableExtensions by simplifying the loop with LINQ
 - Removed RCS1231 suppression in DatabaseSyntaxReceiver by fixing the root cause
+- Dependencies - Updated Credfeto.SourceGeneration.Helpers to 0.0.10.697
 ### Deprecated
 ### Removed
 - Unconsumed Migrations/Pgsql packages, unwired validators and public helpers - #199
