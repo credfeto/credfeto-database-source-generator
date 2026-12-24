@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
+- Dependencies - Updated Credfeto.Exceptions.SourceGenerator to 0.0.33.819
 ### Deprecated
 ### Removed
 ### Deployment Changes
