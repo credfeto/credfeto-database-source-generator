@@ -131,6 +131,13 @@ For each annotated method the generator emits a complete implementation in a `*.
 You never write this boilerplate by hand — the generator keeps it in sync with your method signatures
 automatically.
 
+## Example project
+
+`src/Credfeto.Database.Source.Generation.Example` is effectively a test. It exercises the generator
+against real annotated methods and mappers, so the generated code is compiled and checked on every
+build. Its own line coverage is deliberately low and is not expected to be raised with additional
+unit tests.
+
 ## Viewing Compiler Generated files
 
 Add the following to the csproj file:
