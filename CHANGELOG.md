@@ -16,7 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.362
 ### Deprecated
 ### Removed
-- Unconsumed Migrations and Pgsql packages, unwired FluentValidation validators and needless public helpers - #199
+- Unconsumed Migrations/Pgsql packages, unwired validators and public helpers - #199
 ### Deployment Changes
 
 <!--
