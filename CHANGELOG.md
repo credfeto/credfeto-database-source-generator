@@ -14,6 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 ### Changed
 - Dependencies - Updated Meziantou.Analyzer to 3.0.362
+- Dependencies - Updated Credfeto.Exceptions.SourceGenerator to 0.0.33.819
 ### Deprecated
 ### Removed
 ### Deployment Changes
