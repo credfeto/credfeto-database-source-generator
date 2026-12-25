@@ -14,6 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 ### Changed
 - Dependencies - Updated Meziantou.Analyzer to 3.0.362
+- Split long method in DatabaseSyntaxReceiver and removed MA0051 suppression
 ### Deprecated
 ### Removed
 - Unconsumed Migrations/Pgsql packages, unwired validators and public helpers - #199
