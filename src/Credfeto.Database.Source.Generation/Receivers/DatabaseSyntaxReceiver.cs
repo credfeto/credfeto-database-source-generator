@@ -248,14 +248,19 @@ internal static class DatabaseSyntaxReceiver
         CancellationToken cancellationToken
     )
     {
-        ISymbol taskReturnSymbol = ValidateSymbol(
-            semanticModel.GetSymbol(node: taskGenericNameSyntax, cancellationToken: cancellationToken),
-            $"Method {name} could not determine task return type"
+        ISymbol? taskSymbol = semanticModel.GetSymbol(
+            node: taskGenericNameSyntax,
+            cancellationToken: cancellationToken
         );
+        ISymbol taskReturnSymbol = ValidateSymbol(taskSymbol, $"Method {name} could not determine task return type");
 
         TypeSyntax taskReturnElementType = taskGenericNameSyntax.TypeArgumentList.Arguments[0];
+        ISymbol? elementSymbol = semanticModel.GetSymbol(
+            node: taskReturnElementType,
+            cancellationToken: cancellationToken
+        );
         ISymbol taskReturnElementSymbol = ValidateSymbol(
-            semanticModel.GetSymbol(node: taskReturnElementType, cancellationToken: cancellationToken),
+            elementSymbol,
             $"Method {name} could not determine task return element type"
         );
 
