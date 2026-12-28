@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -107,5 +108,73 @@ public sealed class AccountIdListMapperTests : TestBase
 
         using DataTable dataTable = Assert.IsType<DataTable>(parameter.Value);
         Assert.Empty(dataTable.Rows.Cast<DataRow>());
+    }
+
+    [Fact]
+    public void MapToDb_WithEmptyList_SetsStructuredTableValuedParameter()
+    {
+        IReadOnlyList<AccountId> accountIds = [];
+        SqlParameter parameter = new();
+
+        AccountIdListMapper.MapToDb(value: accountIds, parameter: parameter);
+
+        Assert.Equal(SqlDbType.Structured, parameter.SqlDbType);
+        Assert.Equal("dbo.AccountId", parameter.TypeName, StringComparer.Ordinal);
+        using DataTable dataTable = Assert.IsType<DataTable>(parameter.Value);
+        DataColumn column = Assert.Single(dataTable.Columns.Cast<DataColumn>());
+        Assert.Equal("Id", column.ColumnName, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void MapToDb_WithAccountIds_DataTableIsNamedAfterTableType()
+    {
+        IReadOnlyList<AccountId> accountIds = [new(1L)];
+        SqlParameter parameter = new();
+
+        AccountIdListMapper.MapToDb(value: accountIds, parameter: parameter);
+
+        using DataTable dataTable = Assert.IsType<DataTable>(parameter.Value);
+        Assert.Equal("dbo.AccountId", dataTable.TableName, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void MapToDb_WhenReadingAccountIdsFails_RethrowsOriginalExceptionAndLeavesParameterUnset()
+    {
+        NotSupportedException failure = new("Enumeration failed");
+        ThrowingAccountIdList accountIds = new(failure);
+        SqlParameter parameter = new();
+
+        NotSupportedException thrown = Assert.Throws<NotSupportedException>(() =>
+            AccountIdListMapper.MapToDb(value: accountIds, parameter: parameter)
+        );
+
+        Assert.Same(failure, thrown);
+        Assert.Null(parameter.Value);
+        Assert.NotEqual(SqlDbType.Structured, parameter.SqlDbType);
+        Assert.Empty(parameter.TypeName);
+    }
+
+    private sealed class ThrowingAccountIdList : IReadOnlyList<AccountId>
+    {
+        private readonly NotSupportedException _failure;
+
+        public ThrowingAccountIdList(NotSupportedException failure)
+        {
+            this._failure = failure;
+        }
+
+        public int Count => throw this._failure;
+
+        public AccountId this[int index] => throw this._failure;
+
+        public IEnumerator<AccountId> GetEnumerator()
+        {
+            throw this._failure;
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return this.GetEnumerator();
+        }
     }
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using Credfeto.Database.Interfaces;
 using Credfeto.Database.Source.Generation.Example.Primatives;
 using Microsoft.Data.SqlClient;
@@ -26,11 +25,23 @@ public sealed class AccountIdListMapper : IMapper<IReadOnlyList<AccountId>>
 
     public static void MapToDb(IReadOnlyList<AccountId> value, DbParameter parameter)
     {
-        DataTable records = CreateTableHeader();
-
-        AddRows(rows: value, records: records);
-
         SqlParameter tvpParam = (SqlParameter)parameter;
+
+        DataTable records = new(TABLE_TYPE);
+
+        try
+        {
+            DataColumn idColumn = new(columnName: COLUMN_NAME, dataType: typeof(long));
+            records.Columns.Add(idColumn);
+            AddRows(rows: value, records: records);
+        }
+        catch
+        {
+            records.Dispose();
+
+            throw;
+        }
+
         tvpParam.SqlDbType = SqlDbType.Structured;
         tvpParam.TypeName = TABLE_TYPE;
         tvpParam.Value = records;
@@ -44,18 +55,5 @@ public sealed class AccountIdListMapper : IMapper<IReadOnlyList<AccountId>>
             row[COLUMN_NAME] = accountId.Value;
             records.Rows.Add(row);
         }
-    }
-
-    [SuppressMessage(
-        category: "SmartAnalyzers.CSharpExtensions.Annotations",
-        checkId: "CSE007: Handle disposal correctly",
-        Justification = "Disposed by owner"
-    )]
-    private static DataTable CreateTableHeader()
-    {
-        DataTable records = new(TABLE_TYPE);
-        records.Columns.Add(columnName: COLUMN_NAME, type: typeof(long));
-
-        return records;
     }
 }
