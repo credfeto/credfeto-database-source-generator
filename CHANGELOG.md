@@ -18,6 +18,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Removed S3267 suppression in EnumerableExtensions by simplifying the loop with LINQ
 - Removed RCS1231 suppression in DatabaseSyntaxReceiver by fixing the root cause
 - Removed CSE007 suppression in AccountIdListMapper by fixing DataTable disposal handling
+- Transient-exception logging tests now assert the logged entry - #213
 ### Deprecated
 ### Removed
 - Unconsumed Migrations/Pgsql packages, unwired validators and public helpers - #199

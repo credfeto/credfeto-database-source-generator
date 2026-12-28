@@ -22,9 +22,13 @@ public sealed class SqlServerDatabaseTests : TestBase
 
     private static SqlServerDatabase CreateInstance()
     {
+        return CreateInstance(NullLogger<SqlServerDatabase>.Instance);
+    }
+
+    private static SqlServerDatabase CreateInstance(ILogger<SqlServerDatabase> logger)
+    {
         IOptions<SqlServerConfiguration> options = GetSubstitute<IOptions<SqlServerConfiguration>>();
         options.Value.Returns(new SqlServerConfiguration(VALID_CONNECTION_STRING));
-        ILogger<SqlServerDatabase> logger = NullLogger<SqlServerDatabase>.Instance;
 
         return new SqlServerDatabase(configuration: options, logger: logger);
     }
@@ -253,27 +257,45 @@ public sealed class SqlServerDatabaseTests : TestBase
         );
     }
 
-    [Fact]
-    public Task ExecuteAsync_WithLogger_InvokesLogAndDispatchTransientExceptions()
+    [Theory]
+    [InlineData(1, 3, 2)]
+    [InlineData(2, 5, 7)]
+    [InlineData(4, 4, 16)]
+    public static void LogAndDispatchTransientExceptions_WithRetryDetails_LogsTheGivenRetryDetails(
+        int retryCount,
+        int maxRetries,
+        int delaySeconds
+    )
     {
-        IOptions<SqlServerConfiguration> options = GetSubstitute<IOptions<SqlServerConfiguration>>();
-        options.Value.Returns(new SqlServerConfiguration(VALID_CONNECTION_STRING));
-        ILogger<SqlServerDatabase> logger = this.GetTypedLogger<SqlServerDatabase>();
+        CapturingLogger<SqlServerDatabase> logger = new();
+        SqlServerDatabase instance = CreateInstance(logger);
+        TimeSpan delay = TimeSpan.FromSeconds(delaySeconds);
 
-        SqlServerDatabase instance = new(configuration: options, logger: logger);
+        InvokeLogAndDispatchTransientExceptions(
+            instance: instance,
+            exception: CreateSqlExceptionWithError(errorNumber: 40501),
+            operationName: "retry-details-operation",
+            delay: delay,
+            retryCount: retryCount,
+            maxRetries: maxRetries
+        );
 
-        return Assert.ThrowsAnyAsync<Exception>(async () =>
-            await instance.ExecuteAsync(
-                action: (_, _) => ValueTask.CompletedTask,
-                cancellationToken: System.Threading.CancellationToken.None
-            )
+        CapturedLogEntry entry = Assert.Single(logger.Entries);
+        Assert.Equal(expected: retryCount, actual: entry.Values["retryCount"]);
+        Assert.Equal(expected: maxRetries, actual: entry.Values["maxRetries"]);
+        Assert.Equal(expected: delay, actual: entry.Values["delay"]);
+        Assert.Contains(
+            expectedSubstring: $"on attempt {retryCount} of {maxRetries}. Current delay is {delay}",
+            actualString: entry.Message,
+            comparisonType: StringComparison.Ordinal
         );
     }
 
     [Fact]
-    public void LogAndDispatchTransientExceptions_WithNonSqlException_DoesNotThrow()
+    public void LogAndDispatchTransientExceptions_WithNonSqlException_LogsWarningWithRetryDetails()
     {
-        SqlServerDatabase instance = CreateInstance();
+        CapturingLogger<SqlServerDatabase> logger = new();
+        SqlServerDatabase instance = CreateInstance(logger);
         InvalidOperationException exception = new("test");
 
         InvokeLogAndDispatchTransientExceptions(
@@ -283,6 +305,16 @@ public sealed class SqlServerDatabaseTests : TestBase
             delay: TimeSpan.FromSeconds(1),
             retryCount: 1,
             maxRetries: 3
+        );
+
+        AssertSingleTransientWarning(
+            logger: logger,
+            exception: exception,
+            expectedTypeName: nameof(InvalidOperationException),
+            expectedOperationName: "test-operation",
+            expectedDelay: TimeSpan.FromSeconds(1),
+            expectedRetryCount: 1,
+            expectedMaxRetries: 3
         );
     }
 
@@ -313,18 +345,53 @@ public sealed class SqlServerDatabaseTests : TestBase
     }
 
     [Fact]
-    public void LogAndDispatchTransientExceptions_WithSqlException_DoesNotThrow()
+    public void LogAndDispatchTransientExceptions_WithSqlException_LogsWarningWithRetryDetails()
     {
-        SqlServerDatabase instance = CreateInstance();
+        CapturingLogger<SqlServerDatabase> logger = new();
+        SqlServerDatabase instance = CreateInstance(logger);
         SqlException sqlException = CreateSqlExceptionWithError(errorNumber: 40501);
 
         InvokeLogAndDispatchTransientExceptions(
             instance: instance,
             exception: sqlException,
-            operationName: "test-operation",
-            delay: TimeSpan.FromSeconds(1),
-            retryCount: 1,
+            operationName: "sql-operation",
+            delay: TimeSpan.FromSeconds(4),
+            retryCount: 2,
             maxRetries: 3
+        );
+
+        AssertSingleTransientWarning(
+            logger: logger,
+            exception: sqlException,
+            expectedTypeName: nameof(SqlException),
+            expectedOperationName: "sql-operation",
+            expectedDelay: TimeSpan.FromSeconds(4),
+            expectedRetryCount: 2,
+            expectedMaxRetries: 3
+        );
+    }
+
+    private static void AssertSingleTransientWarning(
+        CapturingLogger<SqlServerDatabase> logger,
+        Exception exception,
+        string expectedTypeName,
+        string expectedOperationName,
+        in TimeSpan expectedDelay,
+        int expectedRetryCount,
+        int expectedMaxRetries
+    )
+    {
+        CapturedLogEntry entry = Assert.Single(logger.Entries);
+        Assert.Equal(expected: LogLevel.Warning, actual: entry.LogLevel);
+        Assert.Same(expected: exception, actual: entry.Exception);
+        Assert.Equal(expected: expectedTypeName, actual: entry.Values["typeName"]);
+        Assert.Equal(expected: expectedRetryCount, actual: entry.Values["retryCount"]);
+        Assert.Equal(expected: expectedMaxRetries, actual: entry.Values["maxRetries"]);
+        Assert.Equal(expected: expectedDelay, actual: entry.Values["delay"]);
+        Assert.Contains(
+            expectedSubstring: "Calling Stored Procedure: " + expectedOperationName,
+            actualString: Assert.IsType<string>(entry.Values["details"]),
+            comparisonType: StringComparison.Ordinal
         );
     }
 }
