@@ -31,7 +31,8 @@ public sealed class AccountIdListMapper : IMapper<IReadOnlyList<AccountId>>
 
         try
         {
-            records.Columns.Add(new DataColumn(columnName: COLUMN_NAME, dataType: typeof(long)));
+            DataColumn idColumn = new(columnName: COLUMN_NAME, dataType: typeof(long));
+            records.Columns.Add(idColumn);
             AddRows(rows: value, records: records);
         }
         catch
