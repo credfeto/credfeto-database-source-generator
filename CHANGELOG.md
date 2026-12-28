@@ -16,6 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.362
 - Split long method in DatabaseSyntaxReceiver and removed MA0051 suppression
 - Removed S3267 suppression in EnumerableExtensions by simplifying the loop with LINQ
+- Removed RCS1231 suppression in DatabaseSyntaxReceiver by fixing the root cause
 ### Deprecated
 ### Removed
 - Unconsumed Migrations/Pgsql packages, unwired validators and public helpers - #199
