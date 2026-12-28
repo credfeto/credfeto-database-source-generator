@@ -20,7 +20,11 @@ public sealed class DatabaseCodeGenerator : IIncrementalGenerator
     {
         return context.SyntaxProvider.CreateSyntaxProvider(
             predicate: static (n, _) => n is MethodDeclarationSyntax,
-            transform: DatabaseSyntaxReceiver.GetMethodDetails
+            transform: static (generatorSyntaxContext, cancellationToken) =>
+                DatabaseSyntaxReceiver.GetMethodDetails(
+                    generatorSyntaxContext: generatorSyntaxContext,
+                    cancellationToken: cancellationToken
+                )
         );
     }
 
