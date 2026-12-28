@@ -175,7 +175,6 @@ internal static class DatabaseSyntaxReceiver
         return symbol;
     }
 
-    [SuppressMessage("Meziantou.Analyzer", "MA0051: Method is too long", Justification = "To refactor")]
     private static MethodReturnType GetGenericTaskReturnType(
         SemanticModel semanticModel,
         MapperInfo? mapperInfo,
@@ -199,76 +198,102 @@ internal static class DatabaseSyntaxReceiver
 
         TypeSyntax taskReturnType = genericNameSyntax.TypeArgumentList.Arguments[0];
 
-        if (taskReturnType is GenericNameSyntax taskGenericNameSyntax)
+        return taskReturnType switch
         {
-            ISymbol taskReturnSymbol = ValidateSymbol(
-                semanticModel.GetSymbol(node: taskGenericNameSyntax, cancellationToken: cancellationToken),
-                $"Method {name} could not determine task return type"
-            );
-
-            TypeSyntax taskReturnElementType = taskGenericNameSyntax.TypeArgumentList.Arguments[0];
-            ISymbol taskReturnElementSymbol = ValidateSymbol(
-                semanticModel.GetSymbol(node: taskReturnElementType, cancellationToken: cancellationToken),
-                $"Method {name} could not determine task return element type"
-            );
-
-            return new(
-                returnType: returnSymbol,
-                collectionReturnType: taskReturnSymbol,
-                elementReturnType: taskReturnElementSymbol,
+            GenericNameSyntax taskGenericNameSyntax => GetCollectionTaskReturnType(
+                semanticModel: semanticModel,
+                returnSymbol: returnSymbol,
                 mapperInfo: mapperInfo,
-                isNullable: false
-            );
-        }
-
-        if (taskReturnType is PredefinedTypeSyntax predefinedTypeSyntax)
-        {
-            ISymbol taskIdentifierPredefinedTypeReturnSymbol = ValidateSymbol(
-                semanticModel.GetSymbol(node: predefinedTypeSyntax, cancellationToken: cancellationToken),
-                $"Method {name} could not determine task return element type"
-            );
-
-            return new(
-                returnType: returnSymbol,
-                collectionReturnType: null,
-                elementReturnType: taskIdentifierPredefinedTypeReturnSymbol,
+                name: name,
+                taskGenericNameSyntax: taskGenericNameSyntax,
+                cancellationToken: cancellationToken
+            ),
+            PredefinedTypeSyntax predefinedTypeSyntax => GetElementTaskReturnType(
+                semanticModel: semanticModel,
+                returnSymbol: returnSymbol,
                 mapperInfo: mapperInfo,
-                isNullable: false
-            );
-        }
-
-        if (taskReturnType is NullableTypeSyntax nullableTypeSyntax)
-        {
-            ISymbol taskIdentifierNullableTypeReturnSymbol = ValidateSymbol(
-                semanticModel.GetSymbol(node: nullableTypeSyntax.ElementType, cancellationToken: cancellationToken),
-                $"Method {name} could not determine task return element type"
-            );
-
-            return new(
-                returnType: returnSymbol,
-                collectionReturnType: null,
-                elementReturnType: taskIdentifierNullableTypeReturnSymbol,
+                name: name,
+                elementType: predefinedTypeSyntax,
+                isNullable: false,
+                cancellationToken: cancellationToken
+            ),
+            NullableTypeSyntax nullableTypeSyntax => GetElementTaskReturnType(
+                semanticModel: semanticModel,
+                returnSymbol: returnSymbol,
                 mapperInfo: mapperInfo,
-                isNullable: true
-            );
-        }
+                name: name,
+                elementType: nullableTypeSyntax.ElementType,
+                isNullable: true,
+                cancellationToken: cancellationToken
+            ),
+            IdentifierNameSyntax taskIdentifierNameSyntax => GetElementTaskReturnType(
+                semanticModel: semanticModel,
+                returnSymbol: returnSymbol,
+                mapperInfo: mapperInfo,
+                name: name,
+                elementType: taskIdentifierNameSyntax,
+                isNullable: false,
+                cancellationToken: cancellationToken
+            ),
+            _ => throw new InvalidModelException(message: $"Method {name} does not return a Task"),
+        };
+    }
 
-        if (taskReturnType is not IdentifierNameSyntax taskIdentifierNameSyntax)
-        {
-            throw new InvalidModelException(message: $"Method {name} does not return a Task");
-        }
+    private static MethodReturnType GetCollectionTaskReturnType(
+        SemanticModel semanticModel,
+        ISymbol returnSymbol,
+        MapperInfo? mapperInfo,
+        string name,
+        GenericNameSyntax taskGenericNameSyntax,
+        CancellationToken cancellationToken
+    )
+    {
+        ISymbol? taskSymbol = semanticModel.GetSymbol(
+            node: taskGenericNameSyntax,
+            cancellationToken: cancellationToken
+        );
+        ISymbol taskReturnSymbol = ValidateSymbol(taskSymbol, $"Method {name} could not determine task return type");
 
-        ISymbol taskIdentifierReturnSymbol = ValidateSymbol(
-            semanticModel.GetSymbol(node: taskIdentifierNameSyntax, cancellationToken: cancellationToken),
+        TypeSyntax taskReturnElementType = taskGenericNameSyntax.TypeArgumentList.Arguments[0];
+        ISymbol? elementSymbol = semanticModel.GetSymbol(
+            node: taskReturnElementType,
+            cancellationToken: cancellationToken
+        );
+        ISymbol taskReturnElementSymbol = ValidateSymbol(
+            elementSymbol,
+            $"Method {name} could not determine task return element type"
+        );
+
+        return new(
+            returnType: returnSymbol,
+            collectionReturnType: taskReturnSymbol,
+            elementReturnType: taskReturnElementSymbol,
+            mapperInfo: mapperInfo,
+            isNullable: false
+        );
+    }
+
+    private static MethodReturnType GetElementTaskReturnType(
+        SemanticModel semanticModel,
+        ISymbol returnSymbol,
+        MapperInfo? mapperInfo,
+        string name,
+        TypeSyntax elementType,
+        bool isNullable,
+        CancellationToken cancellationToken
+    )
+    {
+        ISymbol elementReturnSymbol = ValidateSymbol(
+            semanticModel.GetSymbol(node: elementType, cancellationToken: cancellationToken),
             $"Method {name} could not determine task return element type"
         );
 
         return new(
             returnType: returnSymbol,
             collectionReturnType: null,
-            elementReturnType: taskIdentifierReturnSymbol,
+            elementReturnType: elementReturnSymbol,
             mapperInfo: mapperInfo,
-            isNullable: false
+            isNullable: isNullable
         );
     }
 
