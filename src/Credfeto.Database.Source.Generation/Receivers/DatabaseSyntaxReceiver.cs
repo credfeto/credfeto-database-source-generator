@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using Credfeto.Database.Source.Generation.Exceptions;
@@ -387,9 +386,8 @@ internal static class DatabaseSyntaxReceiver
             || StringComparer.Ordinal.Equals(x: displayType, y: typeof(CancellationToken).FullName);
     }
 
-    [SuppressMessage("Roslynator.Analyzers", "RCS1231: Make parameter ref-read-only", Justification = "False positive")]
     public static MethodContext GetMethodDetails(
-        GeneratorSyntaxContext generatorSyntaxContext,
+        in GeneratorSyntaxContext generatorSyntaxContext,
         CancellationToken cancellationToken
     )
     {
